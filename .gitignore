@@ -1,0 +1,10 @@
+build/
+build-*/
+out/
+Testing/
+.vs/
+.cache/
+*.user
+*.suo
+*.exe
+*.pdb

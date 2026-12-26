@@ -1,0 +1,10 @@
+#ifndef GAME2D_VERSION_HPP_
+#define GAME2D_VERSION_HPP_
+
+namespace game2d {
+
+inline constexpr const char* kVersion = "@PROJECT_VERSION@";
+
+}    // namespace game2d
+
+#endif    // GAME2D_VERSION_HPP_
