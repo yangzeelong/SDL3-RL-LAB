@@ -27,7 +27,7 @@ public:
     int Rows() const { return m_rows; }
     int Cols() const { return m_cols; }
 
-    // 把所有元素重置为同一个值，例如每个 Episode 开始前清空 Q 表。
+    // 把所有元素重置为同一个值，例如重新开始整个训练时清空 Q 表。
     void Fill(const T& value) { std::fill(m_data.begin(), m_data.end(), value); }
 
 private:
