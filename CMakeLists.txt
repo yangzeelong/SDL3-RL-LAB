@@ -73,6 +73,7 @@ endif()
 if (BUILD_TESTING)
     add_executable(rl_tests
         tests/TestMain.cpp
+        tests/TestMatrix.cpp
         tests/TestGridWorld.cpp
         tests/TestQLearning.cpp
         tests/TestTrainer.cpp

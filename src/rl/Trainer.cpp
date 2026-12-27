@@ -34,17 +34,26 @@ void Trainer::Reset(uint32_t seed) {
 }
 
 void Trainer::Step() {
+    // 一次 Step = 一次“状态 -> 动作 -> 奖励 -> 下一状态”的交互；
+    // 一个 Episode = 从 Reset 开始，直到到达终点、踩陷阱或超时为止的若干次 Step。
     if (m_env.IsTerminal()) {
+        // 上一回合已经结束：先重置环境，开始新回合。
+        // 这里不在 RecordEpisode 时立刻 Reset，是为了让渲染层还能看到终止状态的那一帧。
         m_env.Reset();
         m_currentSteps = 0;
         m_currentReturn = 0.0f;
     }
 
+    // 1. 获取当前状态 s。
     const int state = m_env.StateIndex();
+    // 2. Agent 根据 epsilon-greedy 策略选择动作 a。
     const int action = m_agent.SelectAction(state, m_rng);
+    // 3. Environment 执行动作；4. 同时得到奖励 r、下一状态 s' 和终止标志。
     const float reward = m_env.Step(static_cast<Action>(action));
+    // 5. Agent 使用这次经验 (s, a, r, s', done) 更新 Q 表。
     m_agent.Update(state, action, reward, m_env.StateIndex(), m_env.IsTerminal());
 
+    // 6. 更新训练统计；如果 Episode 结束，记录本回合数据并衰减 epsilon。
     m_currentReturn += reward;
     ++m_currentSteps;
     ++m_totalSteps;
@@ -55,6 +64,7 @@ void Trainer::Step() {
 }
 
 void Trainer::RunEpisodes(int count) {
+    // 跑完 count 个完整 Episode；如果当前 Episode 还没结束，会先把它跑完。
     if (count <= 0) {
         return;
     }
@@ -65,6 +75,8 @@ void Trainer::RunEpisodes(int count) {
 }
 
 void Trainer::RecordEpisode() {
+    // 一个 Episode 结束时调用：保存本回合的回报、步数和结果，
+    // 更新里程碑，并在最后衰减 epsilon（探索率按回合下降）。
     EpisodeRecord record;
     record.returnValue = m_currentReturn;
     record.steps = m_currentSteps;
@@ -128,6 +140,8 @@ float Trainer::RollingAverageReturn(int window) const {
 }
 
 GreedyResult Trainer::EvaluateGreedy() const {
+    // 复制一份环境，用纯贪心策略从起点跑一遍，不修改训练状态。
+    // 这是 headless 模式判断“学到的策略是否真的能到终点”的依据。
     GreedyResult result;
     GridWorld env = m_env;
     env.Reset();

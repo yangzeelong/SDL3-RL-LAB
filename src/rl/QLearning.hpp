@@ -2,6 +2,7 @@
 #define RL_QLEARNING_HPP_
 
 #include "engine/Rng.hpp"
+#include "rl/Matrix.hpp"
 
 #include <vector>
 
@@ -42,7 +43,9 @@ private:
     QLearningConfig m_config;
     int m_stateCount = 0;
     int m_actionCount = 0;
-    std::vector<float> m_q;
+    // Q 表：行代表状态，列代表动作，m_q(state, action) 就是 Q(s, a)。
+    Matrix<float> m_q;
+    // 访问次数按“状态”统计，而不是按 (状态, 动作) 统计，所以保留一维数组。
     std::vector<int> m_visits;
     float m_epsilon = 1.0f;
 };
